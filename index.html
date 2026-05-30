@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>强脑2S｜稳定系统</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #0f1115;
+      color: #f2f2f2;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    header {
+      margin-bottom: 24px;
+      padding: 24px;
+      border: 1px solid #2a2f3a;
+      border-radius: 18px;
+      background: #171a21;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+      letter-spacing: 1px;
+    }
+    .subtitle {
+      color: #a8afbd;
+      margin: 0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: #171a21;
+      border: 1px solid #2a2f3a;
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin-top: 0;
+      font-size: 20px;
+    }
+    label {
+      display: block;
+      margin: 12px 0 6px;
+      color: #c7ccd6;
+      font-size: 14px;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #343a46;
+      background: #0f1115;
+      color: #f2f2f2;
+      font-size: 15px;
+      outline: none;
+    }
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: #7c8cff;
+    }
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      background: #f2f2f2;
+      color: #0f1115;
+      font-weight: 700;
+      cursor: pointer;
+      margin-right: 8px;
+      margin-top: 12px;
+    }
+    button.secondary {
+      background: #272c36;
+      color: #f2f2f2;
+    }
+    button.danger {
+      background: #5a2020;
+      color: #fff;
+    }
+    .scoreBox {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .score {
+      font-size: 56px;
+      font-weight: 800;
+    }
+    .comment {
+      color: #a8afbd;
+      font-size: 15px;
+    }
+    .historyItem {
+      padding: 14px;
+      border: 1px solid #2a2f3a;
+      border-radius: 14px;
+      margin-bottom: 10px;
+      background: #11141a;
+    }
+    .historyItem strong { color: #fff; }
+    .small { color: #8d95a5; font-size: 13px; }
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: 1fr; }
+      h1 { font-size: 26px; }
+      .score { font-size: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>强脑2S</h1>
+      <p class="subtitle">Stable System｜不讲宏大叙事，只监督今天的执行。</p>
+    </header>
+
+    <section class="card scoreBox">
+      <div>
+        <h2>今日强脑分</h2>
+        <p class="comment" id="aiComment">填写数据后，系统会给你冷静反馈。</p>
+      </div>
+      <div class="score" id="score">0</div>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2>今日打卡</h2>
+        <label>日期</label>
+        <input type="date" id="date" />
+
+        <label>昨晚睡眠小时数</label>
+        <input type="number" id="sleep" min="0" max="12" step="0.5" placeholder="例如 7" />
+
+        <label>深度工作分钟数</label>
+        <input type="number" id="deepWork" min="0" placeholder="例如 120" />
+
+        <label>运动分钟数</label>
+        <input type="number" id="exercise" min="0" placeholder="例如 30" />
+
+        <label>高刺激时间分钟数</label>
+        <input type="number" id="stimulus" min="0" placeholder="短视频/游戏/色情/无效刷屏" />
+
+        <label>今日最重要任务</label>
+        <input type="text" id="mainTask" placeholder="只能写一个，例如：完成强脑2S网页" />
+
+        <label>今日最重要任务是否完成</label>
+        <select id="taskDone">
+          <option value="no">未完成</option>
+          <option value="yes">已完成</option>
+        </select>
+      </section>
+
+      <section class="card">
+        <h2>复盘与计划</h2>
+        <label>今日复盘</label>
+        <textarea id="review" placeholder="今天做对了什么？逃避了什么？最大的漏洞是什么？"></textarea>
+
+        <label>明天计划</label>
+        <textarea id="tomorrowPlan" placeholder="明天只写最关键的 1-3 件事，不写宏大叙事。"></textarea>
+
+        <label>幻想未来/宏大叙事时间分钟数</label>
+        <input type="number" id="fantasy" min="0" placeholder="例如 60" />
+
+        <button onclick="saveRecord()">保存今日记录</button>
+        <button class="secondary" onclick="loadToday()">读取今天</button>
+        <button class="danger" onclick="clearAll()">清空全部</button>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>历史记录</h2>
+      <div id="history"></div>
+    </section>
+  </div>
+
+  <script>
+    const fields = ["date", "sleep", "deepWork", "exercise", "stimulus", "mainTask", "taskDone", "review", "tomorrowPlan", "fantasy"];
+
+    function todayString() {
+      const d = new Date();
+      const offset = d.getTimezoneOffset();
+      const local = new Date(d.getTime() - offset * 60000);
+      return local.toISOString().slice(0, 10);
+    }
+
+    document.getElementById("date").value = todayString();
+    fields.forEach(id => document.getElementById(id).addEventListener("input", updateScore));
+
+    function calcScore() {
+      const sleep = Number(document.getElementById("sleep").value || 0);
+      const deepWork = Number(document.getElementById("deepWork").value || 0);
+      const exercise = Number(document.getElementById("exercise").value || 0);
+      const stimulus = Number(document.getElementById("stimulus").value || 0);
+      const taskDone = document.getElementById("taskDone").value === "yes";
+
+      const sleepScore = Math.min(20, Math.max(0, (sleep / 7) * 20));
+      const deepWorkScore = Math.min(20, (deepWork / 120) * 20);
+      const exerciseScore = Math.min(20, (exercise / 30) * 20);
+      const lowStimulusScore = Math.max(0, 20 - stimulus / 6);
+      const taskScore = taskDone ? 20 : 0;
+
+      return Math.round(sleepScore + deepWorkScore + exerciseScore + lowStimulusScore + taskScore);
+    }
+
+    function getComment(score) {
+      const fantasy = Number(document.getElementById("fantasy").value || 0);
+      const taskDone = document.getElementById("taskDone").value === "yes";
+      const mainTask = document.getElementById("mainTask").value.trim();
+
+      if (!mainTask) return "先定义今日唯一任务。没有主任务，所有努力都会散。";
+      if (!taskDone && fantasy > 60) return "今天的问题很清楚：你在用未来感替代建设。明天先完成任务，再思考版图。";
+      if (!taskDone) return "任务未完成，今天不能算胜利。复盘原因，不要给自己讲故事。";
+      if (score >= 85) return "今天结构稳定。继续重复，不要兴奋，不要加戏。";
+      if (score >= 70) return "今天基本合格，但系统还有漏洞。找到一个最小漏洞修掉。";
+      if (score >= 50) return "今天不是失败，是暴露问题。明天降低目标，先保执行。";
+      return "今天系统失控。停止扩张想象，先睡觉、运动、完成一个小任务。";
+    }
+
+    function updateScore() {
+      const score = calcScore();
+      document.getElementById("score").textContent = score;
+      document.getElementById("aiComment").textContent = getComment(score);
+    }
+
+    function getRecords() {
+      return JSON.parse(localStorage.getItem("strongBrain2SRecords") || "[]");
+    }
+
+    function setRecords(records) {
+      localStorage.setItem("strongBrain2SRecords", JSON.stringify(records));
+    }
+
+    function saveRecord() {
+      const record = {};
+      fields.forEach(id => record[id] = document.getElementById(id).value);
+      record.score = calcScore();
+      record.comment = getComment(record.score);
+      record.savedAt = new Date().toISOString();
+
+      let records = getRecords();
+      records = records.filter(r => r.date !== record.date);
+      records.unshift(record);
+      setRecords(records);
+      renderHistory();
+      updateScore();
+      alert("已保存。今天不再讨论帝国，只看执行。");
+    }
+
+    function loadToday() {
+      const date = document.getElementById("date").value || todayString();
+      const record = getRecords().find(r => r.date === date);
+      if (!record) return alert("今天还没有保存记录。");
+      fields.forEach(id => document.getElementById(id).value = record[id] || "");
+      updateScore();
+    }
+
+    function clearAll() {
+      if (!confirm("确定清空全部历史记录？")) return;
+      localStorage.removeItem("strongBrain2SRecords");
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const records = getRecords();
+      const history = document.getElementById("history");
+      if (!records.length) {
+        history.innerHTML = '<p class="small">暂无记录。先连续记录7天。</p>';
+        return;
+      }
+      history.innerHTML = records.map(r => `
+        <div class="historyItem">
+          <strong>${r.date}</strong>｜强脑分：<strong>${r.score}</strong>
+          <div class="small">主任务：${escapeHtml(r.mainTask || "未填写")}｜${r.taskDone === "yes" ? "已完成" : "未完成"}</div>
+          <div class="small">睡眠 ${r.sleep || 0}h｜深度工作 ${r.deepWork || 0}min｜运动 ${r.exercise || 0}min｜高刺激 ${r.stimulus || 0}min｜幻想 ${r.fantasy || 0}min</div>
+          <p>${escapeHtml(r.comment || "")}</p>
+          <details>
+            <summary>查看复盘和明天计划</summary>
+            <p><strong>今日复盘：</strong>${escapeHtml(r.review || "未填写")}</p>
+            <p><strong>明天计划：</strong>${escapeHtml(r.tomorrowPlan || "未填写")}</p>
+          </details>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    renderHistory();
+    updateScore();
+  </script>
+</body>
+</html>
